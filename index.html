@@ -357,7 +357,8 @@ input[type="number"] { width: 100px; padding: 0.3rem 0.5rem; border: 1px solid #
         <svg id="svg-mohr-3a" width="440" height="380" viewBox="0 0 440 380"></svg>
     </div>
     <div class="question">On which plane does the maximum shear stress act, and what is its magnitude? How does it compare to the applied shear of 60 MPa?</div>
-    <button class="reveal-btn" onclick="toggleAnswer('ans-3a')">Show Answer</button>
+    <p style="font-size:0.9rem;color:#718096;margin:0.25rem 0"><em>Work through this yourself before revealing the answer. Estimate the center, radius, and principal stresses from the diagram above.</em></p>
+    <button class="reveal-btn" onclick="toggleAnswer('ans-3a')">Check My Thinking</button>
     <div class="answer" id="ans-3a">
         <p>The Mohr's Circle for this state has center at <span class="math">\sigma_{avg} = (90 + 0)/2 = 45</span> MPa and radius <span class="math">R = \sqrt{45^2 + 60^2} = 75</span> MPa.</p>
         <p>The maximum in-plane shear stress is <strong>75 MPa</strong>, which is 25% larger than the applied shear stress of 60 MPa. This is because the bending stress contributes to the shear through the transformation. The max shear acts on a plane rotated <span class="math">\theta_s = \theta_p + 45°</span> from the original <em>x</em>-axis, where <span class="math">\theta_p = \frac{1}{2}\arctan\left(\frac{2 \times 60}{90 - 0}\right) \approx 26.6°</span>, giving <span class="math">\theta_s \approx 71.6°</span>.</p>
@@ -372,7 +373,8 @@ input[type="number"] { width: 100px; padding: 0.3rem 0.5rem; border: 1px solid #
         <svg id="svg-mohr-3b" width="440" height="380" viewBox="0 0 440 380"></svg>
     </div>
     <div class="question">The material has a yield strength of 250 MPa. Would this element yield according to the Maximum Shear Stress (Tresca) criterion, which says yielding occurs when the maximum shear stress reaches half the yield strength?</div>
-    <button class="reveal-btn" onclick="toggleAnswer('ans-3b')">Show Answer</button>
+    <p style="font-size:0.9rem;color:#718096;margin:0.25rem 0"><em>Before revealing, decide: what is the max shear, and how does it compare to the Tresca limit? Consider whether the in-plane analysis tells the whole story.</em></p>
+    <button class="reveal-btn" onclick="toggleAnswer('ans-3b')">Check My Thinking</button>
     <div class="answer" id="ans-3b">
         <p>With <span class="math">\sigma_x = 200</span>, <span class="math">\sigma_y = 100</span>, <span class="math">\tau_{xy} = 0</span>, the principal stresses are simply <span class="math">\sigma_1 = 200</span> MPa and <span class="math">\sigma_2 = 100</span> MPa (since there is no shear to rotate away).</p>
         <p>The in-plane maximum shear stress is <span class="math">\tau_{max} = (\sigma_1 - \sigma_2)/2 = 50</span> MPa. Comparing to the Tresca limit of <span class="math">S_y/2 = 125</span> MPa: <strong>50 &lt; 125, so no yielding occurs</strong> based on the in-plane analysis.</p>
@@ -387,7 +389,8 @@ input[type="number"] { width: 100px; padding: 0.3rem 0.5rem; border: 1px solid #
         <svg id="svg-mohr-3c" width="440" height="380" viewBox="0 0 440 380"></svg>
     </div>
     <div class="question">What is the physical significance of the two points where the circle crosses the horizontal (<span class="math">\sigma</span>) axis?</div>
-    <button class="reveal-btn" onclick="toggleAnswer('ans-3c')">Show Answer</button>
+    <p style="font-size:0.9rem;color:#718096;margin:0.25rem 0"><em>Think about what stress component is zero at those crossings, and what that means physically for the material.</em></p>
+    <button class="reveal-btn" onclick="toggleAnswer('ans-3c')">Check My Thinking</button>
     <div class="answer" id="ans-3c">
         <p>Center: <span class="math">\sigma_{avg} = (40 + (-20))/2 = 10</span> MPa. Radius: <span class="math">R = \sqrt{30^2 + 30^2} = 42.4</span> MPa.</p>
         <p>The circle crosses the <span class="math">\sigma</span>-axis at <span class="math">\sigma_1 = 10 + 42.4 = 52.4</span> MPa and <span class="math">\sigma_2 = 10 - 42.4 = -32.4</span> MPa. At these points, <strong>the shear stress is zero</strong>.</p>
@@ -445,7 +448,7 @@ input[type="number"] { width: 100px; padding: 0.3rem 0.5rem; border: 1px solid #
         </div>
     </div>
 
-    <p style="font-size:0.9rem;color:#718096;margin:0.5rem 0 0"><em>Note: values are automatically sorted so that <span class="math">\sigma_1 \geq \sigma_2 \geq \sigma_3</span>. Sorted values are shown on the plot.</em></p>
+    <p style="font-size:0.9rem;color:#718096;margin:0.5rem 0 0"><em>Note: values are automatically sorted so that <span class="math">\sigma_1 \geq \sigma_2 \geq \sigma_3</span>.</em> <strong id="s4-sorted" style="color:#2c5282;font-family:'SF Mono','Menlo',monospace;font-size:0.85rem"></strong></p>
 
     <div class="panel-row" style="margin-top:1rem">
         <div class="panel-col svg-container">
@@ -681,6 +684,13 @@ function drawArrow(parent, x1, y1, x2, y2, color, width) {
     }));
 }
 
+function addTooltip(el, text) {
+    const t = document.createElementNS(SVG_NS, 'title');
+    t.textContent = text;
+    el.appendChild(t);
+    return el;
+}
+
 function drawText(parent, x, y, text, opts) {
     const o = opts || {};
     const el = svgEl('text', {
@@ -798,31 +808,45 @@ function drawMohrCircle(svg, W, H, sx, sy, txy, opts) {
     // Circle
     const ccx = ox + m.c * scale;
     const cr = m.R * scale;
-    svg.appendChild(svgEl('circle', { cx:ccx, cy:oy, r:cr, fill:'rgba(44,82,130,0.05)', stroke:BLUE, 'stroke-width':2 }));
+    const circleEl = svgEl('circle', { cx:ccx, cy:oy, r:cr, fill:'rgba(44,82,130,0.05)', stroke:BLUE, 'stroke-width':2 });
+    addTooltip(circleEl, `Mohr's Circle: center = ${fmt(m.c)} MPa, radius = ${fmt(m.R)} MPa`);
+    svg.appendChild(circleEl);
 
     // Points A and B
     const ax = ox + sx * scale, ay = oy - txy * scale;
     const bx = ox + sy * scale, by = oy + txy * scale;
     svg.appendChild(svgEl('line', { x1:ax, y1:ay, x2:bx, y2:by, stroke:GRAY, 'stroke-width':1, 'stroke-dasharray':'3,2' }));
-    svg.appendChild(svgEl('circle', { cx:ax, cy:ay, r:5, fill:GREEN }));
-    svg.appendChild(svgEl('circle', { cx:bx, cy:by, r:5, fill:GOLD }));
+    const ptA = svgEl('circle', { cx:ax, cy:ay, r:5, fill:GREEN });
+    addTooltip(ptA, `Point A (x-face): \u03C3 = ${fmt(sx)}, \u03C4 = ${fmt(txy)} MPa`);
+    svg.appendChild(ptA);
+    const ptB = svgEl('circle', { cx:bx, cy:by, r:5, fill:GOLD });
+    addTooltip(ptB, `Point B (y-face): \u03C3 = ${fmt(sy)}, \u03C4 = ${fmt(-txy)} MPa`);
+    svg.appendChild(ptB);
     drawText(svg, ax+10, ay-10, `A (${fmt(sx)}, ${fmt(txy)})`, {size:'10', color:GREEN, anchor:'start', bold:true});
     drawText(svg, bx+10, by+14, `B (${fmt(sy)}, ${fmt(-txy)})`, {size:'10', color:GOLD, anchor:'start', bold:true});
 
     // Principal stresses
     const s1x = ox + m.s1 * scale;
     const s2x = ox + m.s2 * scale;
-    svg.appendChild(svgEl('circle', { cx:s1x, cy:oy, r:4, fill:BLUE }));
-    svg.appendChild(svgEl('circle', { cx:s2x, cy:oy, r:4, fill:BLUE }));
+    const ps1 = svgEl('circle', { cx:s1x, cy:oy, r:4, fill:BLUE });
+    addTooltip(ps1, `\u03C3\u2081 = ${fmt(m.s1)} MPa (maximum principal stress). Shear stress is zero on this plane.`);
+    svg.appendChild(ps1);
+    const ps2 = svgEl('circle', { cx:s2x, cy:oy, r:4, fill:BLUE });
+    addTooltip(ps2, `\u03C3\u2082 = ${fmt(m.s2)} MPa (minimum principal stress). Shear stress is zero on this plane.`);
+    svg.appendChild(ps2);
     drawText(svg, s1x, oy+16, `\u03C3\u2081=${fmt(m.s1)}`, {size:'10', color:BLUE, bold:true});
     drawText(svg, s2x, oy+16, `\u03C3\u2082=${fmt(m.s2)}`, {size:'10', color:BLUE, bold:true});
 
     // Tau max
-    svg.appendChild(svgEl('circle', { cx:ccx, cy:oy-cr, r:3, fill:RED }));
+    const tMaxPt = svgEl('circle', { cx:ccx, cy:oy-cr, r:3, fill:RED });
+    addTooltip(tMaxPt, `\u03C4max = ${fmt(m.tauMax)} MPa (max in-plane shear). Normal stress on this plane = ${fmt(m.c)} MPa (the average).`);
+    svg.appendChild(tMaxPt);
     drawText(svg, ccx, oy-cr-10, `\u03C4max=${fmt(m.tauMax)}`, {size:'10', color:RED, bold:true});
 
     // Center
-    svg.appendChild(svgEl('circle', { cx:ccx, cy:oy, r:3, fill:DARK }));
+    const centerPt = svgEl('circle', { cx:ccx, cy:oy, r:3, fill:DARK });
+    addTooltip(centerPt, `Center C = ${fmt(m.c)} MPa = average normal stress. This value is invariant under rotation.`);
+    svg.appendChild(centerPt);
     drawText(svg, ccx, oy-10, `C(${fmt(m.c)})`, {size:'9', color:DARK});
 
     return { m, scale, ox, oy, ccx, cr, ax, ay };
@@ -969,37 +993,51 @@ function drawMohrCircle(svg, W, H, sx, sy, txy, opts) {
 
         // Step 1: Point A
         if (step >= 1) {
-            svgMohr.appendChild(svgEl('circle', { cx:ax, cy:ay, r:5, fill:GREEN }));
+            const ptA = svgEl('circle', { cx:ax, cy:ay, r:5, fill:GREEN });
+            addTooltip(ptA, `Point A: x-face stress state (\u03C3x=${fmt(sx)}, \u03C4xy=${fmt(txy)}) MPa`);
+            svgMohr.appendChild(ptA);
             drawText(svgMohr, ax+10, ay-10, `A (${fmt(sx)}, ${fmt(txy)})`, {size:'10', color:GREEN, anchor:'start', bold:true});
         }
 
         // Step 2: Point B + line AB
         if (step >= 2) {
             svgMohr.appendChild(svgEl('line', { x1:ax, y1:ay, x2:bx, y2:by, stroke:GRAY, 'stroke-width':1, 'stroke-dasharray':'4,3' }));
-            svgMohr.appendChild(svgEl('circle', { cx:bx, cy:by, r:5, fill:GOLD }));
+            const ptB = svgEl('circle', { cx:bx, cy:by, r:5, fill:GOLD });
+            addTooltip(ptB, `Point B: y-face stress state (\u03C3y=${fmt(sy)}, -\u03C4xy=${fmt(-txy)}) MPa`);
+            svgMohr.appendChild(ptB);
             drawText(svgMohr, bx+10, by+14, `B (${fmt(sy)}, ${fmt(-txy)})`, {size:'10', color:GOLD, anchor:'start', bold:true});
         }
 
         // Step 3: Center
         if (step >= 3) {
-            svgMohr.appendChild(svgEl('circle', { cx:ccx, cy:oy, r:4, fill:DARK }));
+            const cPt = svgEl('circle', { cx:ccx, cy:oy, r:4, fill:DARK });
+            addTooltip(cPt, `Center C = ${fmt(m.c)} MPa = average normal stress (\u03C3x+\u03C3y)/2. Invariant under rotation.`);
+            svgMohr.appendChild(cPt);
             drawText(svgMohr, ccx, oy+16, `C (${fmt(m.c)}, 0)`, {size:'10', color:DARK, bold:true});
         }
 
         // Step 4: Circle
         if (step >= 4) {
-            svgMohr.appendChild(svgEl('circle', { cx:ccx, cy:oy, r:cr, fill:'rgba(44,82,130,0.04)', stroke:BLUE, 'stroke-width':2 }));
+            const circEl = svgEl('circle', { cx:ccx, cy:oy, r:cr, fill:'rgba(44,82,130,0.04)', stroke:BLUE, 'stroke-width':2 });
+            addTooltip(circEl, `Mohr's Circle: radius R = ${fmt(m.R)} MPa = max in-plane shear stress`);
+            svgMohr.appendChild(circEl);
         }
 
         // Step 5: Principal stresses and tau_max
         if (step >= 5) {
             const s1x = ox + m.s1 * scale;
             const s2x = ox + m.s2 * scale;
-            svgMohr.appendChild(svgEl('circle', { cx:s1x, cy:oy, r:4, fill:BLUE }));
+            const p1 = svgEl('circle', { cx:s1x, cy:oy, r:4, fill:BLUE });
+            addTooltip(p1, `\u03C3\u2081 = ${fmt(m.s1)} MPa (max principal stress). Shear = 0 on this plane.`);
+            svgMohr.appendChild(p1);
             drawText(svgMohr, s1x, oy+16, `\u03C3\u2081=${fmt(m.s1)}`, {size:'11', color:BLUE, bold:true});
-            svgMohr.appendChild(svgEl('circle', { cx:s2x, cy:oy, r:4, fill:BLUE }));
+            const p2 = svgEl('circle', { cx:s2x, cy:oy, r:4, fill:BLUE });
+            addTooltip(p2, `\u03C3\u2082 = ${fmt(m.s2)} MPa (min principal stress). Shear = 0 on this plane.`);
+            svgMohr.appendChild(p2);
             drawText(svgMohr, s2x, oy+16, `\u03C3\u2082=${fmt(m.s2)}`, {size:'11', color:BLUE, bold:true});
-            svgMohr.appendChild(svgEl('circle', { cx:ccx, cy:oy-cr, r:4, fill:RED }));
+            const tmPt = svgEl('circle', { cx:ccx, cy:oy-cr, r:4, fill:RED });
+            addTooltip(tmPt, `\u03C4max = ${fmt(m.tauMax)} MPa. Normal stress here = ${fmt(m.c)} MPa (the average).`);
+            svgMohr.appendChild(tmPt);
             drawText(svgMohr, ccx+10, oy-cr-8, `\u03C4max=${fmt(m.tauMax)}`, {size:'11', color:RED, bold:true, anchor:'start'});
             svgMohr.appendChild(svgEl('line', { x1:ccx, y1:oy, x2:ccx, y2:oy-cr, stroke:RED, 'stroke-width':1, 'stroke-dasharray':'3,2' }));
         }
@@ -1056,9 +1094,11 @@ function drawMohrCircle(svg, W, H, sx, sy, txy, opts) {
         updateResults(currentStep);
 
         // Auto-rotate to principal angle when construction completes
-        const displayTheta = currentStep >= 6 ? computeMohr(+inputs.sx.value, +inputs.sy.value, +inputs.txy.value).thetaP : rad(+thetaSlider.value);
-        if (currentStep >= 6 && +thetaSlider.value === 0) {
-            // Show principal orientation on completion
+        if (currentStep >= 6 && !thetaSlider._userMoved) {
+            const m = computeMohr(+inputs.sx.value, +inputs.sy.value, +inputs.txy.value);
+            const principalDeg = Math.round(deg(m.thetaP));
+            thetaSlider.value = principalDeg;
+            thetaVal.textContent = principalDeg + '\u00B0';
         }
 
         drawMohr(currentStep);
@@ -1069,7 +1109,7 @@ function drawMohrCircle(svg, W, H, sx, sy, txy, opts) {
     nextBtn.addEventListener('click', () => { if (currentStep < totalSteps) { currentStep++; update(); } });
     showAllBtn.addEventListener('click', () => { currentStep = totalSteps; update(); });
 
-    Object.values(inputs).forEach(inp => inp.addEventListener('input', () => { update(); }));
+    Object.values(inputs).forEach(inp => inp.addEventListener('input', () => { thetaSlider._userMoved = false; update(); }));
 
     document.querySelectorAll('.preset-btn[data-sx]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1079,15 +1119,55 @@ function drawMohrCircle(svg, W, H, sx, sy, txy, opts) {
             inputs.sy.value = btn.dataset.sy;
             inputs.txy.value = btn.dataset.txy;
             currentStep = totalSteps;
+            thetaSlider._userMoved = false;
             update();
         });
     });
 
     thetaSlider.addEventListener('input', () => {
+        thetaSlider._userMoved = true;
         thetaVal.textContent = thetaSlider.value + '\u00B0';
         drawMohr(currentStep);
         drawSmallElement(rad(+thetaSlider.value));
     });
+
+    // Click on circle to set angle
+    svgMohr.addEventListener('click', function(e) {
+        if (currentStep < 4) return;
+        const rect = svgMohr.getBoundingClientRect();
+        const scaleX = MW / rect.width;
+        const scaleY = MH / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        const { sx, sy, txy } = getInputs();
+        const m = computeMohr(sx, sy, txy);
+        const maxVal = Math.max(Math.abs(m.s1), Math.abs(m.s2), Math.abs(m.tauMax), 50);
+        const scale = Math.min((MW - 80) / (maxVal * 2.5), (MH - 80) / (maxVal * 2.5));
+        const ox = MW / 2, oy = MH / 2;
+        const ccx = ox + m.c * scale;
+        const cr = m.R * scale;
+
+        // Check if click is near the circle
+        const dist = Math.sqrt((mx - ccx) ** 2 + (my - oy) ** 2);
+        if (Math.abs(dist - cr) > 20) return;
+
+        // Compute angle from center to click, relative to point A
+        const ax = ox + sx * scale, ay = oy - txy * scale;
+        const refAngle = Math.atan2(oy - ay, ax - ccx);
+        const clickAngle = Math.atan2(oy - my, mx - ccx);
+        let delta = clickAngle - refAngle;
+        // Physical theta is half the circle angle
+        let thetaDeg = Math.round(deg(delta / 2));
+        thetaDeg = Math.max(-90, Math.min(90, thetaDeg));
+
+        thetaSlider.value = thetaDeg;
+        thetaSlider._userMoved = true;
+        thetaVal.textContent = thetaDeg + '\u00B0';
+        drawMohr(currentStep);
+        drawSmallElement(rad(thetaDeg));
+    });
+    svgMohr.style.cursor = 'crosshair';
 
     update();
 })();
@@ -1127,6 +1207,14 @@ drawScenarioCircle('svg-mohr-3c', 40, -20, 30);
         vals.s1.textContent = sliders.s1.value;
         vals.s2.textContent = sliders.s2.value;
         vals.s3.textContent = sliders.s3.value;
+
+        // Show sorted values if reordering occurred
+        const sortedDisplay = document.getElementById('s4-sorted');
+        if (+sliders.s1.value === s1 && +sliders.s2.value === s2 && +sliders.s3.value === s3) {
+            sortedDisplay.textContent = '';
+        } else {
+            sortedDisplay.textContent = `Sorted: \u03C3\u2081 = ${s1}, \u03C3\u2082 = ${s2}, \u03C3\u2083 = ${s3}`;
+        }
 
         const maxVal = Math.max(Math.abs(s1), Math.abs(s3), Math.abs(s2), 30);
         const scale = Math.min(160 / maxVal, 3);
